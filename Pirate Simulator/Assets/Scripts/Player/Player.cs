@@ -42,6 +42,7 @@ public class Player : MonoBehaviour
             rotation = playerCamera.transform.rotation,
             move = _inputActions.Player.Move.ReadValue<Vector2>(),
             jump = _inputActions.Player.Jump.WasPressedThisFrame(),
+            jumpSustain = _inputActions.Player.Jump.IsPressed(),
             crouch = _inputActions.Player.Crouch.WasPressedThisFrame() ? CrouchInput.Toggle : CrouchInput.None,
         };
 

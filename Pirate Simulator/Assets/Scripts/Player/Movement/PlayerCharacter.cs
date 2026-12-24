@@ -19,6 +19,7 @@ public struct CharacterInput
     public Quaternion rotation;
     public Vector2 move;
     public bool jump;
+    public bool jumpSustain;
     public CrouchInput crouch;
 }
 
@@ -33,15 +34,24 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 15f;
     [SerializeField] private float crouchSpeed = 5f;
-    [SerializeField] private float walkResponse = 25f; 
-    [SerializeField] private float crouchResponse = 25f; 
+    [SerializeField] private float walkResponse = 25f;
+    [SerializeField] private float crouchResponse = 25f;
     [Space(5)]
 
     [Header("Jump")]
     [SerializeField] private float jumpForce = 20f;
-    [SerializeField, Range(0, -50f)] private float gravity = -20f;
-
     [Space(5)]
+
+    [Header("Air Time")]
+    [SerializeField] private float airSpeed = 15f;
+    [SerializeField] private float airAcceleration = 70f;
+    [Space(5)]
+
+    [Header("Gravity")]
+    [SerializeField, Range(0, 1)] private float jumpSustainGravityMultiplayer = 0.4f;
+    [SerializeField, Range(0, -50f)] private float gravity = -20f;
+    [Space(5)]
+
     [Header("Height")]
     [SerializeField] private float standHeight = 2f;
     [SerializeField] private float crouchHeight = 1f;
@@ -56,6 +66,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     private Quaternion _requestedRotation;
     private Vector3 _requestedMovement;
     private bool _requestedJump;
+    private bool _requestedSustainedJump;
     private bool _requestedCrouch;
 
     public void Initialize()
@@ -75,6 +86,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         _requestedMovement = input.rotation * _requestedMovement;
 
         _requestedJump = _requestedJump || input.jump;
+        _requestedSustainedJump = input.jumpSustain;
 
         _requestedCrouch = input.crouch switch
         {
@@ -136,7 +148,40 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         else
         {
             //? in air.
-            currentVelocity += motor.CharacterUp * gravity * deltaTime;
+
+            //? air movement
+            if (_requestedMovement.sqrMagnitude > 0f)
+            {
+                Vector3 plainerMovement = Vector3.ProjectOnPlane
+                (
+                    vector: _requestedMovement,
+                    planeNormal : motor.CharacterUp
+                ) * _requestedMovement.magnitude;
+
+                Vector3 currentPlainerVelocity = Vector3.ProjectOnPlane
+                (
+                    vector: currentVelocity,
+                    planeNormal : motor.CharacterUp
+                );
+
+                Vector3 movementForce  = plainerMovement * airAcceleration * deltaTime;
+                Vector3 targetPlainerVelocity = currentPlainerVelocity + movementForce; 
+
+                targetPlainerVelocity = Vector3.ClampMagnitude(targetPlainerVelocity , airSpeed);
+
+                currentVelocity += targetPlainerVelocity - currentPlainerVelocity;
+            }
+
+
+            //? gravity
+            float effectiveGravity = gravity;
+            float verticalVelocity = Vector3.Dot(currentVelocity, motor.CharacterUp);
+            if (_requestedSustainedJump && verticalVelocity > 0f) //? if still going up
+            {
+                effectiveGravity = effectiveGravity * jumpSustainGravityMultiplayer;
+            }
+
+            currentVelocity += motor.CharacterUp * effectiveGravity * deltaTime;
         }
 
         if (_requestedJump)
@@ -154,7 +199,6 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     public void BeforeCharacterUpdate(float deltaTime)
     {
         //? crouch
-
         if (_requestedCrouch && _stance is Stance.Stand)
         {
             _stance = Stance.Crouch;
@@ -164,6 +208,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                 yOffset: crouchHeight * 0.5f
             );
         }
+
     }
 
 
@@ -194,8 +239,9 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             {
                 _stance = Stance.Stand;
             }
-
         }
+
+
     }
 
 
@@ -231,6 +277,15 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     }
 
     public Transform GetCameraTarget() => cameraTarget;
+
+    public void SetPosition(Vector3 pos , bool killVelocity)
+    {
+        motor.SetPosition(pos);
+        if (killVelocity)
+        {
+            motor.BaseVelocity = Vector3.zero;
+        }
+    }
 
 
 }

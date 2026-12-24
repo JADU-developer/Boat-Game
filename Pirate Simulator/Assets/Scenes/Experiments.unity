@@ -1097,10 +1097,16 @@ MonoBehaviour:
   cameraTarget: {fileID: 797656282}
   walkSpeed: 10
   crouchSpeed: 5
-  jumpForce: 8
-  gravity: -20
+  walkResponse: 25
+  crouchResponse: 25
+  jumpForce: 10
+  airSpeed: 10
+  airAcceleration: 75
+  jumpSustainGravityMultiplayer: 0.4
+  gravity: -30
   standHeight: 2
   crouchHeight: 1
+  crouchHeightResponse: 15
   StandCameraHeight: 0.9
   crouchCameraHeight: 0.7
 --- !u!114 &1155581116
