@@ -1,3 +1,4 @@
+using System;
 using KinematicCharacterController;
 using UnityEngine;
 
@@ -32,6 +33,11 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 15f;
     [SerializeField] private float crouchSpeed = 5f;
+    [SerializeField] private float walkResponse = 25f; 
+    [SerializeField] private float crouchResponse = 25f; 
+    [Space(5)]
+
+    [Header("Jump")]
     [SerializeField] private float jumpForce = 20f;
     [SerializeField, Range(0, -50f)] private float gravity = -20f;
 
@@ -39,6 +45,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     [Header("Height")]
     [SerializeField] private float standHeight = 2f;
     [SerializeField] private float crouchHeight = 1f;
+    [SerializeField] private float crouchHeightResponse = 15f;
     [SerializeField, Range(0, 1)] private float StandCameraHeight = 0.9f;
     [SerializeField, Range(0, 1)] private float crouchCameraHeight = 0.7f;
 
@@ -77,7 +84,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         };
     }
 
-    public void UpdateBody()
+    public void UpdateBody(float deltaTime)
     {
         float currentHeight = motor.Capsule.height;
         float normalizedHeight = currentHeight / standHeight;
@@ -85,9 +92,20 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         float cameraTargetHeight = currentHeight * (_stance is Stance.Stand ? StandCameraHeight : crouchCameraHeight);
         Vector3 rootTargetScale = new Vector3(1f, normalizedHeight, 1f);
 
-        cameraTarget.localPosition = new Vector3(0f, cameraTargetHeight, 0f);
+        cameraTarget.localPosition = Vector3.Lerp
+        (
+            a: cameraTarget.localPosition,
+            b: new Vector3(0f, cameraTargetHeight, 0f),
+            t: 1f - Mathf.Exp(-crouchHeightResponse * deltaTime)
+        );
 
-        root.localScale = rootTargetScale;
+        root.localScale = Vector3.Lerp
+        (
+            a: root.localScale,
+            b: rootTargetScale,
+            t: 1f - Mathf.Exp(-crouchHeightResponse * deltaTime)
+        );
+
     }
 
     public void UpdateRotation(ref Quaternion currentRotation, float deltaTime)
@@ -105,7 +123,15 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             Vector3 groundedMovement = motor.GetDirectionTangentToSurface(_requestedMovement, motor.GroundingStatus.GroundNormal) * _requestedMovement.magnitude;
 
             float speed = _stance is Stance.Stand ? walkSpeed : crouchSpeed;
-            currentVelocity = groundedMovement * speed;
+            float response = _stance is Stance.Stand ? walkResponse : crouchResponse;
+
+            Vector3 targetVelocity = groundedMovement * speed;
+            currentVelocity = Vector3.Lerp
+            (
+                a: currentVelocity,
+                b: targetVelocity,
+                t: 1f - MathF.Exp(-response * deltaTime)
+            );
         }
         else
         {

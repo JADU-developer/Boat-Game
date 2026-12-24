@@ -46,7 +46,7 @@ public class Player : MonoBehaviour
         };
 
         playerCharacter.UpdateInput(characterInput);
-        playerCharacter.UpdateBody();
+        playerCharacter.UpdateBody(Time.deltaTime);
     }
 
     private void LateUpdate()
