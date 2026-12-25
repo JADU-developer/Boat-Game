@@ -1,7 +1,5 @@
 using System;
 using KinematicCharacterController;
-using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
 
 public enum CrouchInput
@@ -30,6 +28,7 @@ public struct CharacterInput
     public Vector2 move;
     public bool jump;
     public bool jumpSustain;
+    public bool sprint;
     public CrouchInput crouch;
 }
 
@@ -47,12 +46,14 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
 
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 15f;
+    [SerializeField] private float sprintSpeed = 20f;
     [SerializeField] private float crouchSpeed = 5f;
     [SerializeField] private float walkResponse = 25f;
     [SerializeField] private float crouchResponse = 25f;
     [Space(5)]
 
     [Header("Slide")]
+    [SerializeField] private bool canSlide = true;
     [SerializeField] private float slideStartSpeed = 25f;
     [SerializeField] private float slideEndSpeed = 15f;
     [SerializeField] private float slideFriction = 0.8f;
@@ -92,6 +93,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     private Vector3 _requestedMovement;
     private bool _requestedJump;
     private bool _requestedSustainedJump;
+    private bool _requestedSprint;
     private bool _requestedCrouch;
     private bool _requestedCrouchInAir;
 
@@ -123,8 +125,9 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             _timeSinceJumpRequested = 0f;
         }
 
-
         _requestedSustainedJump = input.jumpSustain;
+
+        _requestedSprint = input.sprint;
 
         bool wasRequestingCrouch = _requestedCrouch;
         _requestedCrouch = input.crouch switch
@@ -182,6 +185,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             ) * _requestedMovement.magnitude;
 
             //* Start Slide
+            if (canSlide)
             {
                 bool moving = groundedMovement.sqrMagnitude > 0f;
                 bool crouching = _state.stance is Stance.Crouch;
@@ -223,7 +227,19 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             {
                 //* Move
                 {
-                    float speed = _state.stance is Stance.Stand ? walkSpeed : crouchSpeed;
+                    bool isStanding = _state.stance is Stance.Stand;
+                    // float speed = _state.stance is Stance.Stand ? walkSpeed : crouchSpeed;
+                    float speed = walkSpeed;
+                    if (isStanding && _requestedSprint)
+                    {
+                        speed = sprintSpeed;
+                    }
+                    else
+                    {
+                        speed = crouchSpeed;
+                    }
+
+
                     float response = _state.stance is Stance.Stand ? walkResponse : crouchResponse;
 
                     Vector3 targetVelocity = groundedMovement * speed;
@@ -235,9 +251,9 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                     );
                 }
             }
-            else //* continue sliding
+            else if (canSlide) //* continue sliding
             {
-                currentVelocity -= currentVelocity * (slideFriction * deltaTime); //? friction
+                currentVelocity -= currentVelocity * (slideFriction * deltaTime); //? sliding friction
 
                 //? Slope Slide
                 {
@@ -263,6 +279,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                 {
                     _state.stance = Stance.Crouch;
                 }
+
             }
 
         }
@@ -361,7 +378,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             {
                 _timeSinceJumpRequested += deltaTime;
                 bool canJumpLater = _timeSinceJumpRequested < coyoteTime;
-                
+
                 _requestedJump = canJumpLater;
             }
         }
@@ -425,7 +442,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
 
     public void PostGroundingUpdate(float deltaTime)
     {
-        if (!motor.GroundingStatus.IsStableOnGround && _state.stance is Stance.Slide)
+        if (!motor.GroundingStatus.IsStableOnGround && _state.stance is Stance.Slide && canSlide)
         {
             _state.stance = Stance.Crouch;
         }

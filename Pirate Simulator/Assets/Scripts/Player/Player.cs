@@ -43,6 +43,7 @@ public class Player : MonoBehaviour
             move = _inputActions.Player.Move.ReadValue<Vector2>(),
             jump = _inputActions.Player.Jump.WasPressedThisFrame(),
             jumpSustain = _inputActions.Player.Jump.IsPressed(),
+            sprint = _inputActions.Player.Sprint.IsPressed(),
             crouch = _inputActions.Player.Crouch.WasPressedThisFrame() ? CrouchInput.Toggle : CrouchInput.None,
         };
 

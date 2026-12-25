@@ -979,19 +979,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35dd043c7f62c56438086d586c588aee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCharacter
+  tempDebugCharacterStance: 
+  tempDebugCharacterIsGrounded: 
   motor: {fileID: 1155581116}
   root: {fileID: 85428066}
   cameraTarget: {fileID: 797656282}
   walkSpeed: 10
+  sprintSpeed: 13
   crouchSpeed: 5
   walkResponse: 25
   crouchResponse: 25
+  canSlide: 0
   slideStartSpeed: 15
   slideEndSpeed: 5
   slideFriction: 1
   slideSteerAcceleration: 5
   slideGravity: -50
   jumpForce: 10
+  coyoteTime: 0.25
   airSpeed: 10
   airAcceleration: 75
   jumpSustainGravityMultiplayer: 0.4
