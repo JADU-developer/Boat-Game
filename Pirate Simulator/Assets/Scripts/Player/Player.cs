@@ -5,6 +5,7 @@ public class Player : MonoBehaviour
 
     [SerializeField] private PlayerCharacter playerCharacter;
     [SerializeField] private PlayerCamera playerCamera;
+    [SerializeField] private PlayerCameraSpring playerCameraSpring;
 
     private PlayerInputActions _inputActions;
 
@@ -25,6 +26,7 @@ public class Player : MonoBehaviour
     {
         playerCharacter.Initialize();
         playerCamera.Initialize(playerCharacter.GetCameraTarget());
+        playerCameraSpring.Initialize();
     }
 
 
@@ -53,8 +55,10 @@ public class Player : MonoBehaviour
 
     private void LateUpdate()
     {
-        playerCamera.UpdatePosition(playerCharacter.GetCameraTarget());
+        float deltaTime = Time.deltaTime;
+        Transform cameraTarget = playerCharacter.GetCameraTarget();
+
+        playerCamera.UpdatePosition(cameraTarget);
+        playerCameraSpring.UpdateSpring(deltaTime , cameraTarget.up);
     }
-
-
 }

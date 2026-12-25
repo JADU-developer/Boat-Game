@@ -493,6 +493,4 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             motor.BaseVelocity = Vector3.zero;
         }
     }
-
-
 }
