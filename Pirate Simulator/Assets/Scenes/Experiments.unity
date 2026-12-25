@@ -989,7 +989,7 @@ MonoBehaviour:
   crouchSpeed: 5
   walkResponse: 25
   crouchResponse: 25
-  canSlide: 0
+  canSlide: 1
   slideStartSpeed: 15
   slideEndSpeed: 5
   slideFriction: 1
@@ -999,7 +999,7 @@ MonoBehaviour:
   coyoteTime: 0.25
   airSpeed: 10
   airAcceleration: 75
-  jumpSustainGravityMultiplayer: 0.4
+  jumpSustainGravityMultiplayer: 0.5
   gravity: -30
   standHeight: 2
   crouchHeight: 1

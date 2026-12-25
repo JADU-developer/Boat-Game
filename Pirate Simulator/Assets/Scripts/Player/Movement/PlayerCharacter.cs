@@ -101,6 +101,8 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     private float _timeSinceUngrounded;
     private float _timeSinceJumpRequested;
 
+    private bool _ungroundedDueToJump;
+
     public void Initialize()
     {
         _state.stance = Stance.Stand;
@@ -177,6 +179,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         if (motor.GroundingStatus.IsStableOnGround) //? on ground
         {
             _timeSinceUngrounded = 0f;
+            _ungroundedDueToJump = false;
 
             Vector3 groundedMovement = motor.GetDirectionTangentToSurface
             (
@@ -355,10 +358,11 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             currentVelocity += motor.CharacterUp * effectiveGravity * deltaTime;
         }
 
-        if (_requestedJump)
+        //? JUMP
+        if (_requestedJump) 
         {
             bool grounded = motor.GroundingStatus.IsStableOnGround;
-            bool canCoyoteJump = _timeSinceUngrounded < coyoteTime;
+            bool canCoyoteJump = _timeSinceUngrounded < coyoteTime && !_ungroundedDueToJump;
 
 
             if (grounded || canCoyoteJump)
@@ -368,6 +372,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                 _requestedCrouchInAir = false;
 
                 motor.ForceUnground(0f);
+                _ungroundedDueToJump = true;
 
                 float currentVerticalSpeed = Vector3.Dot(currentVelocity, motor.CharacterUp);
                 float targetVerticalSpeed = Mathf.Max(currentVerticalSpeed, jumpForce);
