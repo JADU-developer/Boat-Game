@@ -987,10 +987,10 @@ MonoBehaviour:
   walkResponse: 25
   crouchResponse: 25
   slideStartSpeed: 15
-  slideEndSpeed: 10
+  slideEndSpeed: 5
   slideFriction: 1
   slideSteerAcceleration: 5
-  slideGravity: -90
+  slideGravity: -50
   jumpForce: 10
   airSpeed: 10
   airAcceleration: 75
