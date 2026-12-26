@@ -29,12 +29,6 @@ public class PlayerCameraSpring : MonoBehaviour
         transform.localPosition = localSpringPosition * linerDisplacement;
     }
 
-    void OnDrawGizmos()
-    {
-        Gizmos.color = Color.green;
-        Gizmos.DrawLine(transform.position , _springPosition);
-        Gizmos.DrawSphere(_springPosition , 0.1f);
-    }
 
     private static void Spring(ref Vector3 current, ref Vector3 velocity, Vector3 target, float halfLife, float frequency, float timeStep)
     {

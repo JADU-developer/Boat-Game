@@ -20,6 +20,7 @@ public struct CharacterState
     public bool grounded;
     public Stance stance;
     public Vector3 velocity;
+    public Vector3 acceleration;
 }
 
 public struct CharacterInput
@@ -49,6 +50,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     [SerializeField] private float sprintSpeed = 20f;
     [SerializeField] private float crouchSpeed = 5f;
     [SerializeField] private float walkResponse = 25f;
+    [SerializeField] private float sprintResponse = 20f;
     [SerializeField] private float crouchResponse = 25f;
     [Space(5)]
 
@@ -176,6 +178,8 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
 
     public void UpdateVelocity(ref Vector3 currentVelocity, float deltaTime)
     {
+        _state.acceleration = Vector3.zero;
+
         if (motor.GroundingStatus.IsStableOnGround) //? on ground
         {
             _timeSinceUngrounded = 0f;
@@ -226,9 +230,9 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                 }
             }
 
+            //* Move
             if (_state.stance is Stance.Stand or Stance.Crouch)
             {
-                //* Move
                 {
                     bool isStanding = _state.stance is Stance.Stand;
                     // float speed = _state.stance is Stance.Stand ? walkSpeed : crouchSpeed;
@@ -242,16 +246,27 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                         speed = crouchSpeed;
                     }
 
-
-                    float response = _state.stance is Stance.Stand ? walkResponse : crouchResponse;
+                    // float response = _state.stance is Stance.Stand ? walkResponse : crouchResponse;
+                    float response = walkResponse;
+                    if (isStanding && _requestedSprint)
+                    {
+                        response = sprintResponse;
+                    }
+                    else
+                    {
+                        response = crouchResponse;
+                    }
 
                     Vector3 targetVelocity = groundedMovement * speed;
-                    currentVelocity = Vector3.Lerp
+                    Vector3 moveVelocity = Vector3.Lerp
                     (
                         a: currentVelocity,
                         b: targetVelocity,
                         t: 1f - MathF.Exp(-response * deltaTime)
                     );
+
+                    _state.acceleration = (moveVelocity - currentVelocity) / deltaTime;
+                    currentVelocity = moveVelocity;
                 }
             }
             else if (canSlide) //* continue sliding
@@ -272,9 +287,13 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                 {
                     float currentSpeed = currentVelocity.magnitude;
                     Vector3 targetVelocity = groundedMovement * currentSpeed;
-                    Vector3 steerForce = (targetVelocity - currentVelocity) * slideSteerAcceleration * deltaTime;
-                    currentVelocity += steerForce;
-                    currentVelocity = Vector3.ClampMagnitude(currentVelocity, currentSpeed);
+                    Vector3 steerVelocity = currentVelocity;
+                    Vector3 steerForce = (targetVelocity - steerVelocity) * slideSteerAcceleration * deltaTime;
+                    steerVelocity += steerForce;
+                    steerVelocity = Vector3.ClampMagnitude(steerVelocity, currentSpeed);
+
+                    _state.acceleration = (steerVelocity - currentVelocity) / deltaTime;
+                    currentVelocity = steerVelocity;
                 }
 
                 //? end sidle
@@ -359,7 +378,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         }
 
         //? JUMP
-        if (_requestedJump) 
+        if (_requestedJump)
         {
             bool grounded = motor.GroundingStatus.IsStableOnGround;
             bool canCoyoteJump = _timeSinceUngrounded < coyoteTime && !_ungroundedDueToJump;
@@ -455,7 +474,6 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     }
 
 
-
     public bool IsColliderValidForCollisions(Collider coll)
     {
         return true;
@@ -476,14 +494,14 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
 
     }
 
-
-
     public void ProcessHitStabilityReport(Collider hitCollider, Vector3 hitNormal, Vector3 hitPoint, Vector3 atCharacterPosition, Quaternion atCharacterRotation, ref HitStabilityReport hitStabilityReport)
     {
 
     }
 
     public Transform GetCameraTarget() => cameraTarget;
+    public CharacterState GetState() => _state;
+    public CharacterState GetLastState() => _lastState;
 
     public void SetPosition(Vector3 pos, bool killVelocity)
     {

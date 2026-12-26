@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering.PostProcessing;
 
 public class Player : MonoBehaviour
 {
@@ -6,6 +7,9 @@ public class Player : MonoBehaviour
     [SerializeField] private PlayerCharacter playerCharacter;
     [SerializeField] private PlayerCamera playerCamera;
     [SerializeField] private PlayerCameraSpring playerCameraSpring;
+    [SerializeField] private PlayerCameraLean playerCameraLean;
+    [SerializeField] private PostProcessVolume postProcessVolume;
+    [SerializeField] private PlayerStanceVignette playerStanceVignette;
 
     private PlayerInputActions _inputActions;
 
@@ -27,6 +31,9 @@ public class Player : MonoBehaviour
         playerCharacter.Initialize();
         playerCamera.Initialize(playerCharacter.GetCameraTarget());
         playerCameraSpring.Initialize();
+        playerCameraLean.Initialize();
+
+        playerStanceVignette.Initialize(postProcessVolume.profile);
     }
 
 
@@ -57,8 +64,12 @@ public class Player : MonoBehaviour
     {
         float deltaTime = Time.deltaTime;
         Transform cameraTarget = playerCharacter.GetCameraTarget();
+        CharacterState playerState = playerCharacter.GetState();
 
         playerCamera.UpdatePosition(cameraTarget);
         playerCameraSpring.UpdateSpring(deltaTime , cameraTarget.up);
+        playerCameraLean.UpdateLean(deltaTime, playerState.stance is Stance.Slide , playerState.acceleration , cameraTarget.up);
+
+        playerStanceVignette.UpdateVignette(deltaTime , playerState.stance);
     }
 }
