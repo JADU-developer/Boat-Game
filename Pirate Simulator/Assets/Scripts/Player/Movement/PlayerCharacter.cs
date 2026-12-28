@@ -111,6 +111,12 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         _lastState = _state;
         _uncrouchOverlapColliderResult = new Collider[8];
         motor.CharacterController = this;
+
+        motor.SetCapsuleDimensions(
+                radius: motor.Capsule.radius,
+                height: standHeight,
+                yOffset: standHeight * 0.5f
+            );
     }
 
     public void UpdateInput(CharacterInput input)

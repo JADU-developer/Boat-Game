@@ -40,7 +40,9 @@ namespace KinematicCharacterController
         public bool MustUnground;
         public float MustUngroundTime;
         public bool LastMovementIterationFoundAnyGround;
+#pragma warning disable UAC1001 // Public field skipped by serialization due to missing [Serializable]
         public CharacterTransientGroundingReport GroundingStatus;
+#pragma warning restore UAC1001 // Public field skipped by serialization due to missing [Serializable]
 
         public Rigidbody AttachedRigidbody;
         public Vector3 AttachedRigidbodyVelocity;
