@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class PlayerInteractionSystem : MonoBehaviour
@@ -9,11 +10,11 @@ public class PlayerInteractionSystem : MonoBehaviour
     [SerializeField] private float interactionCheckRadius = 0.2f;
     [SerializeField] private LayerMask interactionLayer;
 
-
     private PlayerInputActions _inputActions;
     private IInteractable _currentInteractable;
 
-    private Vector3 _tempLookPos;
+    public Action<IInteractable> OnInteractableObjectChange;
+
 
     private void Awake()
     {
@@ -28,42 +29,46 @@ public class PlayerInteractionSystem : MonoBehaviour
 
     private void Update()
     {
+        SearchInteractableObjects();
 
+        if (_inputActions.Player.Interact.WasPressedThisFrame())
+        {
+            if (_currentInteractable.CanInteract())
+            {
+                _currentInteractable?.Interact(this.transform);
+            }
+        }
+    }
+
+    private void SearchInteractableObjects()
+    {
         if (Physics.SphereCast(playerCam.transform.position, interactionCheckRadius, playerCam.transform.forward, out RaycastHit hitInfo, interactionDistance, interactionLayer, QueryTriggerInteraction.Ignore))
         {
-            _tempLookPos = hitInfo.point;
             if (hitInfo.collider.TryGetComponent(out IInteractable interactable))
             {
                 if (_currentInteractable == null)
                 {
                     _currentInteractable = interactable;
+                    _currentInteractable.HoverStart(this.transform);
                 }
                 else if (_currentInteractable != interactable)
                 {
+                    _currentInteractable.HoverEnd(this.transform);
                     _currentInteractable = interactable;
+                    _currentInteractable.HoverStart(this.transform);
                 }
             }
             else
             {
+                _currentInteractable?.HoverEnd(this.transform);
                 _currentInteractable = null;
             }
         }
         else
         {
+            _currentInteractable?.HoverEnd(this.transform);
             _currentInteractable = null;
         }
-
-
-        if (_inputActions.Player.Interact.WasPressedThisFrame())
-        {
-            _currentInteractable?.Interact(this.transform);
-        }
-
     }
 
-    void OnDrawGizmos()
-    {
-        Gizmos.color = Color.cyan;
-        Gizmos.DrawSphere(_tempLookPos , interactionCheckRadius);
-    }
 }
