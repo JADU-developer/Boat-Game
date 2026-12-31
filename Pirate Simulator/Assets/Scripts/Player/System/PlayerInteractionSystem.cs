@@ -1,4 +1,5 @@
 using System;
+using System.Reflection.Metadata.Ecma335;
 using UnityEngine;
 
 public class PlayerInteractionSystem : MonoBehaviour
@@ -9,6 +10,8 @@ public class PlayerInteractionSystem : MonoBehaviour
     [SerializeField] private float interactionDistance = 3f;
     [SerializeField] private float interactionCheckRadius = 0.2f;
     [SerializeField] private LayerMask interactionLayer;
+
+    private RaycastHit hitInfo;
 
     private PlayerInputActions _inputActions;
     private IInteractable _currentInteractable;
@@ -42,7 +45,7 @@ public class PlayerInteractionSystem : MonoBehaviour
 
     private void SearchInteractableObjects()
     {
-        if (Physics.SphereCast(playerCam.transform.position, interactionCheckRadius, playerCam.transform.forward, out RaycastHit hitInfo, interactionDistance, interactionLayer, QueryTriggerInteraction.Ignore))
+        if (Physics.SphereCast(playerCam.transform.position, interactionCheckRadius, playerCam.transform.forward, out hitInfo, interactionDistance, interactionLayer, QueryTriggerInteraction.Ignore))
         {
             if (hitInfo.collider.TryGetComponent(out IInteractable interactable))
             {
@@ -70,5 +73,7 @@ public class PlayerInteractionSystem : MonoBehaviour
             _currentInteractable = null;
         }
     }
+
+    public RaycastHit GetHitInfo() => hitInfo;
 
 }

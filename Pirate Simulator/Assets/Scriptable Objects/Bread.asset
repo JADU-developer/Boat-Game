@@ -14,5 +14,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SOFood
   ItemName: Bread
   ItemDescription: 
-  ItemSprite: {fileID: 0}
-  CurrentState: 0
+  ItemIcon: {fileID: 0}
+  CanPickup: 1
+  HoldOffset: {x: 0, y: 0, z: 0}
+  RotationOffset: {x: 0, y: 0, z: 0}
+  ScaleRatio: {x: 1, y: 1, z: 1}
+  wholeObject: {fileID: 0}
+  cutObject: {fileID: 0}
+  Raw: []
+  Cooked: []
+  Burned: []
+  Rules:
+  - RequiredStation: 1
+    InputFoodState: 5
+    BlockedFoodState: 8
+    OutputFoodState: 0
+    CookTime: 6.31
+  - RequiredStation: 0
+    InputFoodState: 11
+    BlockedFoodState: 4
+    OutputFoodState: 0
+    CookTime: 6.31
