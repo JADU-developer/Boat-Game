@@ -8,6 +8,7 @@ public class PlayerPickUpSystem : MonoBehaviour
     [SerializeField] private LayerMask PickUpLayer;
     [SerializeField] private Transform HoldPoint;
 
+    private int _worldItemLayer;
     private WorldItem _currentPickedItem = null;
     private WorldItem _currentWorldItem = null;
     private PlayerInputActions _inputActions;
@@ -34,7 +35,6 @@ public class PlayerPickUpSystem : MonoBehaviour
             }
         }
 
-
         if (_currentWorldItem == null) return;
 
         if (_inputActions.Player.PickUp.WasPressedThisFrame())
@@ -59,6 +59,12 @@ public class PlayerPickUpSystem : MonoBehaviour
         _currentPickedItem.DisablePhysic();
         _currentPickedItem.transform.SetParent(HoldPoint);
         _currentPickedItem.transform.position = HoldPoint.position;
+        int maskValue = PickUpLayer.value;
+        _worldItemLayer = _currentPickedItem.gameObject.layer;
+        if (maskValue > 2)
+        {
+            _currentPickedItem.gameObject.layer = Mathf.RoundToInt(Mathf.Log(maskValue, 2));
+        }
     }
 
     private void Drop()
@@ -70,7 +76,8 @@ public class PlayerPickUpSystem : MonoBehaviour
 
         _currentPickedItem.EnablePhysic();
         _currentPickedItem.transform.SetParent(null);
-        // _currentPickedItem.transform.position = HoldPoint.position;
+        _currentPickedItem.transform.position = HoldPoint.position;
+        _currentPickedItem.gameObject.layer = _worldItemLayer;
         _currentPickedItem = null;
     }
 
