@@ -8,6 +8,10 @@ public class PlayerPickUpSystem : MonoBehaviour
     [SerializeField] private LayerMask PickUpLayer;
     [SerializeField] private Transform HoldPoint;
 
+    [SerializeField] private float HeldItemPosSmoothTime = 0.05f;
+    [SerializeField] private float HeldItemRotSmoothTime = 0.2f;
+    private Vector3 _heldItemPosVelocity = new Vector3(0, 0, 0);
+
     private int _worldItemLayer;
     private WorldItem _currentPickedItem = null;
     private WorldItem _currentWorldItem = null;
@@ -26,16 +30,7 @@ public class PlayerPickUpSystem : MonoBehaviour
 
     void Update()
     {
-        RaycastHit hitInfo = playerInteractionSystem.GetHitInfo();
-        if (hitInfo.collider != null)
-        {
-            if (hitInfo.collider.TryGetComponent(out WorldItem worldItem))
-            {
-                _currentWorldItem = worldItem;
-            }
-        }
-
-        if (_currentWorldItem == null) return;
+        GetCurrentWorldItem();
 
         if (_inputActions.Player.PickUp.WasPressedThisFrame())
         {
@@ -48,16 +43,53 @@ public class PlayerPickUpSystem : MonoBehaviour
         }
     }
 
+    void LateUpdate()
+    {
+        if (_currentPickedItem == null) return;
+        //? smooth the position
+        Vector3 targetPos = HoldPoint.transform.position;
+        _currentPickedItem.transform.position = Vector3.SmoothDamp
+        (
+            _currentPickedItem.transform.position,
+            targetPos,
+            ref _heldItemPosVelocity,
+            1f - Mathf.Exp(-HeldItemPosSmoothTime * Time.deltaTime)
+        );
+
+        Quaternion targetRot = HoldPoint.transform.rotation;
+        _currentPickedItem.transform.rotation = Quaternion.Slerp(_currentPickedItem.transform.rotation, targetRot, 1f - Mathf.Exp(-HeldItemRotSmoothTime * Time.deltaTime));
+    }
+
+    private void GetCurrentWorldItem()
+    {
+        RaycastHit hitInfo = playerInteractionSystem.GetHitInfo();
+        if (hitInfo.collider != null)
+        {
+            if (hitInfo.collider.TryGetComponent(out WorldItem worldItem))
+            {
+                _currentWorldItem = worldItem;
+            }
+            else
+            {
+                _currentWorldItem = null;
+            }
+        }
+        else
+        {
+            _currentWorldItem = null;
+        }
+    }
+
     private void PickUp(WorldItem item)
     {
-        if (_currentPickedItem != null)
+        if (_currentPickedItem != null || item == null)
         {
             return;
         }
 
         _currentPickedItem = item;
         _currentPickedItem.DisablePhysic();
-        _currentPickedItem.transform.SetParent(HoldPoint);
+        // _currentPickedItem.transform.SetParent(HoldPoint);
         _currentPickedItem.transform.position = HoldPoint.position;
         int maskValue = PickUpLayer.value;
         _worldItemLayer = _currentPickedItem.gameObject.layer;
@@ -75,7 +107,7 @@ public class PlayerPickUpSystem : MonoBehaviour
         }
 
         _currentPickedItem.EnablePhysic();
-        _currentPickedItem.transform.SetParent(null);
+        // _currentPickedItem.transform.SetParent(null);
         _currentPickedItem.transform.position = HoldPoint.position;
         _currentPickedItem.gameObject.layer = _worldItemLayer;
         _currentPickedItem = null;

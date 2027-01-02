@@ -4767,8 +4767,10 @@ MonoBehaviour:
   playerInteractionSystem: {fileID: 1302342178}
   PickUpLayer:
     serializedVersion: 2
-    m_Bits: 129
+    m_Bits: 128
   HoldPoint: {fileID: 145732836}
+  HeldItemPosSmoothTime: 5
+  HeldItemRotSmoothTime: 5
 --- !u!64 &2015032229
 MeshCollider:
   m_ObjectHideFlags: 0
